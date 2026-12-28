@@ -26,23 +26,12 @@
 # Afterwards: docker rm -f trainer-drift
 
 set -euo pipefail
+cd "$(dirname "$0")/.."
+source scripts/lib/schema-dump.sh
 
 : "${SCRATCH_URL:?Set SCRATCH_URL to a local database whose name ends in _ci_drift}"
-
-scratch_db="${SCRATCH_URL##*/}"
-scratch_db="${scratch_db%%\?*}"
-if [[ "$scratch_db" != *_ci_drift ]]; then
-  echo "Refusing: scratch database name must end in _ci_drift (got '$scratch_db')." >&2
-  exit 1
-fi
-
-# The schema files import enums from @trainer-app/shared, so push needs its compiled build.
-shared_dist="$(dirname "$0")/../../../packages/shared/dist/index.js"
-if [[ ! -f "$shared_dist" ]]; then
-  echo "Refusing: packages/shared is not built. From the repo root run:" >&2
-  echo "  pnpm --filter @trainer-app/shared build" >&2
-  exit 1
-fi
+require_db_suffix "$SCRATCH_URL" _ci_drift
+require_shared_build
 
 if [[ -n "${PG_BIN:-}" ]]; then
   export PATH="$PG_BIN:$PATH"
@@ -51,28 +40,8 @@ fi
 read -rsp "Prod URL (DATABASE_PUBLIC_URL from Railway): " PROD_URL
 echo
 
-out="$(cd "$(dirname "$0")/../../.." && pwd)/db-backups/drift"
+out="$(cd ../.. && pwd)/db-backups/drift"
 mkdir -p "$out"
-
-flags=(--schema-only --no-owner --no-privileges --exclude-schema=drizzle)
-
-# Drops lines that differ between any two dumps even when the schemas match:
-# version banners and the per-dump random \restrict token (pg_dump 17.6+/16.10+).
-clean() { grep -vE '^-- Dumped (from|by)|^\\(un)?restrict '; }
-
-# Order-insensitive form for the comparison. Prod got columns by hand (ALTER TABLE ADD, so they
-# sit at the end of each table); the code builds them in declaration order. Same schema, different
-# order. Each indented line is tagged with the statement it belongs to ("CREATE TABLE public.sets ::
-# reps integer"), so an enum value or column stays attached to its type/table, then all lines are
-# sorted. Comments, blanks and the scratch-only `public` schema comment are dropped.
-normalize() {
-  awk '
-    /^--/ || /^[[:space:]]*$/            { next }
-    /^COMMENT ON SCHEMA public IS/       { next }
-    /^[^[:space:]]/ { head = $0; sub(/[ (]*$/, "", head); print $0; next }
-    { line = $0; sub(/^[[:space:]]+/, "", line); sub(/,$/, "", line); print head " :: " line }
-  ' | sort
-}
 
 echo "== versions"
 echo "pg_dump:      $(pg_dump --version)"
@@ -88,30 +57,16 @@ if [[ "${prod_major:0:2}" != "${local_major:0:2}" ]]; then
 fi
 
 echo "== dumping prod schema"
-pg_dump "${flags[@]}" "$PROD_URL" | clean > "$out/prod.sql"
+dump_normalized "$PROD_URL" "$out/prod"
 
 echo "== rebuilding scratch from the code (drizzle-kit push)"
-psql -q "$SCRATCH_URL" -c 'DROP SCHEMA IF EXISTS drizzle CASCADE; DROP SCHEMA public CASCADE; CREATE SCHEMA public;'
+wipe_scratch "$SCRATCH_URL"
 TEST_DATABASE_URL="$SCRATCH_URL" pnpm exec drizzle-kit push --config drizzle.ci.config.ts
-
-# drizzle-kit can print an error and still exit 0, so check the result, not the exit code:
-# an empty scratch database must never be reported as "drift".
-count_tables() {
-  psql "$1" -Atc "select count(*) from information_schema.tables where table_schema='public' and table_type='BASE TABLE'"
-}
-prod_tables="$(count_tables "$PROD_URL")"
-code_tables="$(count_tables "$SCRATCH_URL")"
-echo "tables: prod=$prod_tables code=$code_tables"
-if [[ "$code_tables" -eq 0 ]]; then
-  echo "FAILED: push built no tables (see the drizzle-kit output above). No verdict." >&2
-  exit 1
-fi
+code_tables="$(require_tables "$SCRATCH_URL" push)"
+echo "tables: prod=$(count_tables "$PROD_URL") code=$code_tables"
 
 echo "== dumping code schema"
-pg_dump "${flags[@]}" "$SCRATCH_URL" | clean > "$out/code.sql"
-
-normalize < "$out/prod.sql" > "$out/prod.norm"
-normalize < "$out/code.sql" > "$out/code.norm"
+dump_normalized "$SCRATCH_URL" "$out/code"
 
 echo "== diff (prod → code, column order ignored)"
 if diff -u "$out/prod.norm" "$out/code.norm" > "$out/drift.diff"; then

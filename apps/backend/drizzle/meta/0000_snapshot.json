@@ -1,5 +1,5 @@
 {
-  "id": "4feaf916-6526-465c-956e-ddb85331f1f4",
+  "id": "bc14f525-7a44-4320-9843-88d8d053e194",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "6",
   "dialect": "postgresql",
@@ -243,9 +243,27 @@
           "notNull": true,
           "default": false
         },
+        "pending_email": {
+          "name": "pending_email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "last_login_at": {
           "name": "last_login_at",
           "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "terms_accepted_at": {
+          "name": "terms_accepted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "terms_version": {
+          "name": "terms_version",
+          "type": "text",
           "primaryKey": false,
           "notNull": false
         },
@@ -288,6 +306,12 @@
         },
         "last_active_at": {
           "name": "last_active_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deactivated_at": {
+          "name": "deactivated_at",
           "type": "timestamp",
           "primaryKey": false,
           "notNull": false
@@ -996,6 +1020,65 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {}
     },
+    "public.exercise_muscles": {
+      "name": "exercise_muscles",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "exercise_id": {
+          "name": "exercise_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "muscle": {
+          "name": "muscle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "muscle_role",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "exercise_muscles_exercise_id_exercises_id_fk": {
+          "name": "exercise_muscles_exercise_id_exercises_id_fk",
+          "tableFrom": "exercise_muscles",
+          "tableTo": "exercises",
+          "columnsFrom": [
+            "exercise_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uniq_exercise_muscle": {
+          "name": "uniq_exercise_muscle",
+          "nullsNotDistinct": false,
+          "columns": [
+            "exercise_id",
+            "muscle"
+          ]
+        }
+      }
+    },
     "public.exercises": {
       "name": "exercises",
       "schema": "",
@@ -1067,6 +1150,14 @@
           "primaryKey": false,
           "notNull": false
         },
+        "laterality": {
+          "name": "laterality",
+          "type": "laterality",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'bilateral'"
+        },
         "is_draft": {
           "name": "is_draft",
           "type": "boolean",
@@ -1080,6 +1171,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
+        },
+        "distance_unit": {
+          "name": "distance_unit",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "visualization": {
           "name": "visualization",
@@ -1177,6 +1274,12 @@
           "notNull": true,
           "default": 0
         },
+        "circuit_id": {
+          "name": "circuit_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "target_sets": {
           "name": "target_sets",
           "type": "integer",
@@ -1197,6 +1300,12 @@
         },
         "target_weight": {
           "name": "target_weight",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "target_weight_step": {
+          "name": "target_weight_step",
           "type": "real",
           "primaryKey": false,
           "notNull": false
@@ -1228,9 +1337,21 @@
           "primaryKey": false,
           "notNull": false
         },
+        "target_intensity_level": {
+          "name": "target_intensity_level",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "notes": {
           "name": "notes",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "track_per_side": {
+          "name": "track_per_side",
+          "type": "boolean",
           "primaryKey": false,
           "notNull": false
         }
@@ -1396,6 +1517,19 @@
           "notNull": true,
           "default": 0
         },
+        "circuit_id": {
+          "name": "circuit_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "track_per_side": {
+          "name": "track_per_side",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
         "target_sets": {
           "name": "target_sets",
           "type": "integer",
@@ -1416,6 +1550,12 @@
         },
         "target_weight": {
           "name": "target_weight",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "target_weight_step": {
+          "name": "target_weight_step",
           "type": "real",
           "primaryKey": false,
           "notNull": false
@@ -1444,6 +1584,12 @@
           "name": "target_intensity",
           "type": "intensity_level",
           "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "target_intensity_level": {
+          "name": "target_intensity_level",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
@@ -1751,10 +1897,35 @@
           "primaryKey": false,
           "notNull": false
         },
+        "intensity_level": {
+          "name": "intensity_level",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "side": {
           "name": "side",
           "type": "side",
           "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "per_side": {
+          "name": "per_side",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "reps_left": {
+          "name": "reps_left",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reps_right": {
+          "name": "reps_right",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
@@ -2301,6 +2472,298 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {}
+    },
+    "public.email_verification_tokens": {
+      "name": "email_verification_tokens",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "trainer_id": {
+          "name": "trainer_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "new_email": {
+          "name": "new_email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "used_at": {
+          "name": "used_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "email_verification_tokens_trainer_id_trainers_id_fk": {
+          "name": "email_verification_tokens_trainer_id_trainers_id_fk",
+          "tableFrom": "email_verification_tokens",
+          "tableTo": "trainers",
+          "columnsFrom": [
+            "trainer_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.password_reset_tokens": {
+      "name": "password_reset_tokens",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "trainer_id": {
+          "name": "trainer_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "used_at": {
+          "name": "used_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "password_reset_tokens_token_hash_idx": {
+          "name": "password_reset_tokens_token_hash_idx",
+          "columns": [
+            "token_hash"
+          ],
+          "isUnique": false
+        },
+        "password_reset_tokens_trainer_id_idx": {
+          "name": "password_reset_tokens_trainer_id_idx",
+          "columns": [
+            "trainer_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "password_reset_tokens_trainer_id_trainers_id_fk": {
+          "name": "password_reset_tokens_trainer_id_trainers_id_fk",
+          "tableFrom": "password_reset_tokens",
+          "tableTo": "trainers",
+          "columnsFrom": [
+            "trainer_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.idempotency_keys": {
+      "name": "idempotency_keys",
+      "schema": "",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "trainer_id": {
+          "name": "trainer_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "method": {
+          "name": "method",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "path": {
+          "name": "path",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "response_status": {
+          "name": "response_status",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "response_body": {
+          "name": "response_body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idempotency_keys_created_at_idx": {
+          "name": "idempotency_keys_created_at_idx",
+          "columns": [
+            "created_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "idempotency_keys_trainer_id_trainers_id_fk": {
+          "name": "idempotency_keys_trainer_id_trainers_id_fk",
+          "tableFrom": "idempotency_keys",
+          "tableTo": "trainers",
+          "columnsFrom": [
+            "trainer_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.client_events": {
+      "name": "client_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "trainer_id": {
+          "name": "trainer_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "props": {
+          "name": "props",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "client_ts": {
+          "name": "client_ts",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "client_events_trainer_name_ts_idx": {
+          "name": "client_events_trainer_name_ts_idx",
+          "columns": [
+            "trainer_id",
+            "name",
+            "created_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "client_events_trainer_id_trainers_id_fk": {
+          "name": "client_events_trainer_id_trainers_id_fk",
+          "tableFrom": "client_events",
+          "tableTo": "trainers",
+          "columnsFrom": [
+            "trainer_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
     }
   },
   "enums": {
@@ -2412,12 +2875,28 @@
         "isolation"
       ]
     },
+    "public.laterality": {
+      "name": "laterality",
+      "schema": "public",
+      "values": [
+        "bilateral",
+        "unilateral"
+      ]
+    },
     "public.media_type": {
       "name": "media_type",
       "schema": "public",
       "values": [
         "image",
         "video"
+      ]
+    },
+    "public.muscle_role": {
+      "name": "muscle_role",
+      "schema": "public",
+      "values": [
+        "primary",
+        "secondary"
       ]
     },
     "public.workout_type": {
@@ -2454,10 +2933,8 @@
       "schema": "public",
       "values": [
         "planned",
-        "building",
         "in_progress",
         "completed",
-        "partial",
         "cancelled"
       ]
     },

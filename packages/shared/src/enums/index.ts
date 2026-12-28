@@ -65,7 +65,7 @@ export type MuscleRole = z.infer<typeof MuscleRoleEnum>
 export const EquipmentEnum = z.enum(['none', 'bodyweight', 'barbell', 'dumbbell', 'cable', 'machine', 'kettlebell', 'resistance_band', 'cardio_machine', 'other'])
 export type Equipment = z.infer<typeof EquipmentEnum>
 
-export const SessionStatusEnum = z.enum(['planned', 'building', 'in_progress', 'completed', 'partial', 'cancelled'])
+export const SessionStatusEnum = z.enum(['planned', 'in_progress', 'completed', 'cancelled'])
 export type SessionStatus = z.infer<typeof SessionStatusEnum>
 
 export const IntensityEnum = z.enum(['low', 'moderate', 'high', 'max'])

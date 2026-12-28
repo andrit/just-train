@@ -91,6 +91,14 @@ describe('GET /sessions', () => {
     const res = await app.inject({ method: 'GET', url: '/api/v1/sessions?status=planned', headers: authHeader() })
     expect(res.statusCode).toBe(200)
   })
+
+  // 'building' and 'partial' were removed from SessionStatusEnum (2026-12-28): nothing ever set
+  // them and prod's session_status enum never had them, so a filter on them must be refused
+  // at validation, not sent to the database.
+  it.each(['building', 'partial'])('returns 400 for removed status filter %s', async (status) => {
+    const res = await app.inject({ method: 'GET', url: `/api/v1/sessions?status=${status}`, headers: authHeader() })
+    expect(res.statusCode).toBe(400)
+  })
 })
 
 // ── GET /sessions/:id ─────────────────────────────────────────────────────────
@@ -291,6 +299,15 @@ describe('PATCH /sessions/:id', () => {
       payload: { status: 'in_progress' },
     })
     expect(res.statusCode).toBe(200)
+  })
+
+  // Before 2026-12-28 these passed validation, and prod's enum would have rejected the write (500).
+  it.each(['building', 'partial'])('returns 400 for removed status %s', async (status) => {
+    const res = await app.inject({
+      method: 'PATCH', url: `/api/v1/sessions/${TEST_SESSION_ID}`, headers: authHeader(),
+      payload: { status },
+    })
+    expect(res.statusCode).toBe(400)
   })
 })
 

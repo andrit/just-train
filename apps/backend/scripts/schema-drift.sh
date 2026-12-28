@@ -10,7 +10,7 @@
 #      Safety: the scratch database name must end in `_ci_drift`, or the script refuses.
 #   3. Dumps both schemas with identical flags, strips version-only noise, and diffs them.
 #
-# Output (gitignored): db-backups/drift/{prod,code}.sql and drift.diff
+# Output (gitignored): db-backups/drift/{prod,code}.sql (raw dumps), {prod,code}.norm (compared), drift.diff
 #
 # Versions: pg_dump must be >= the prod server (prod is Postgres 18), and the scratch server
 # should match prod's major version, or the diff fills with version-only differences.
@@ -60,6 +60,20 @@ flags=(--schema-only --no-owner --no-privileges --exclude-schema=drizzle)
 # version banners and the per-dump random \restrict token (pg_dump 17.6+/16.10+).
 clean() { grep -vE '^-- Dumped (from|by)|^\\(un)?restrict '; }
 
+# Order-insensitive form for the comparison. Prod got columns by hand (ALTER TABLE ADD, so they
+# sit at the end of each table); the code builds them in declaration order. Same schema, different
+# order. Each indented line is tagged with the statement it belongs to ("CREATE TABLE public.sets ::
+# reps integer"), so an enum value or column stays attached to its type/table, then all lines are
+# sorted. Comments, blanks and the scratch-only `public` schema comment are dropped.
+normalize() {
+  awk '
+    /^--/ || /^[[:space:]]*$/            { next }
+    /^COMMENT ON SCHEMA public IS/       { next }
+    /^[^[:space:]]/ { head = $0; sub(/[ (]*$/, "", head); print $0; next }
+    { line = $0; sub(/^[[:space:]]+/, "", line); sub(/,$/, "", line); print head " :: " line }
+  ' | sort
+}
+
 echo "== versions"
 echo "pg_dump:      $(pg_dump --version)"
 echo "prod server:  $(psql "$PROD_URL" -Atc 'show server_version')"
@@ -96,8 +110,11 @@ fi
 echo "== dumping code schema"
 pg_dump "${flags[@]}" "$SCRATCH_URL" | clean > "$out/code.sql"
 
-echo "== diff (prod → code)"
-if diff -u "$out/prod.sql" "$out/code.sql" > "$out/drift.diff"; then
+normalize < "$out/prod.sql" > "$out/prod.norm"
+normalize < "$out/code.sql" > "$out/code.norm"
+
+echo "== diff (prod → code, column order ignored)"
+if diff -u "$out/prod.norm" "$out/code.norm" > "$out/drift.diff"; then
   echo "NO DRIFT: prod matches the code."
 else
   echo "DRIFT: $(grep -c '^[-+][^-+]' "$out/drift.diff") changed lines → $out/drift.diff"

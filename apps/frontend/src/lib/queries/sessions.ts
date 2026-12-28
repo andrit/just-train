@@ -43,7 +43,7 @@ export const sessionKeys = {
 
 export interface SessionFilters {
   clientId?: string
-  status?:   'planned' | 'building' | 'in_progress' | 'completed' | 'partial' | 'cancelled'
+  status?:   'planned' | 'in_progress' | 'completed' | 'cancelled'
 }
 
 // ── Session list ──────────────────────────────────────────────────────────────
@@ -111,7 +111,7 @@ export function useCreateSession(): UseMutationResult<SessionSummaryResponse, Er
 
 export interface UpdateSessionInput {
   id:           string
-  status?:      'planned' | 'building' | 'in_progress' | 'completed' | 'partial' | 'cancelled'
+  status?:      'planned' | 'in_progress' | 'completed' | 'cancelled'
   name?:        string
   notes?:       string
   energyLevel?: number

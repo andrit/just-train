@@ -2,7 +2,7 @@
 
 > **Just Train** · product design & development
 > **Area:** session planning + live execution (`CircuitBuilderSheet`, `CircuitBlock`, `lib/circuits.ts`)
-> **Date:** 2026-11-03 · **Status:** shipped (v1, resistance-only)
+> **Date:** 2026-11-03 · **Status:** shipped — v1, resistance-only
 > **Lens:** aesthetics · affordance · product-story fit
 
 ---
@@ -86,7 +86,7 @@ work people do *between* sets, and drag-reordering the box before you start.
 
 ## Where it sits in the design language
 
-Circuits express the same **thread** that runs through the app's other surfaces (offered as a thread,
-not a law): *honest representation* — a live position **derived** from what actually happened (so it
-can't drift), a state that **self-heals** rather than lies, and behaviour that **matches the real
-modality**. The same instinct, in motion.
+Circuits carry the app's design principle — **honest representation** — into motion: a live position
+**derived** from what actually happened (so it can't drift), a state that **self-heals** rather than
+lies, and behaviour that **matches the real modality**. Where the body map and type coding hold still
+to be read, a circuit has to stay honest while it moves.

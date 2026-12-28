@@ -2,7 +2,7 @@
 
 > **Just Train** · product design & development
 > **Area:** the exercise library + anywhere a workout type appears (cards, badges, session headers)
-> **Date:** 2026-11-03 · **Status:** shipped (#25 — `lib/exerciseTypeTheme.ts` + `ExerciseTypeBadge`)
+> **Date:** 2026-11-03 · **Status:** shipped — `lib/exerciseTypeTheme.ts` + `ExerciseTypeBadge` (#25)
 > **Lens:** aesthetics · affordance · product-story fit
 
 ---
@@ -121,8 +121,7 @@ takeaway, not the anecdote.
 
 ## Where it sits in the design language
 
-Type coding is one expression of a **thread** running through the app (offered as a thread, not a
-settled law): *honest representation* — colour never lies about its variable, an unknown input
-degrades to a safe neutral, and rendering stays in the app's own hands (hand-rolled glyphs, like the
-body map's data-drawn figure). The visual language is simply the surface where that thread is most
-visible.
+Type coding is the app's design principle — **honest representation** — at the level of colour and
+mark: colour never lies about its variable, an unknown input degrades to a safe neutral, and rendering
+stays in the app's own hands (hand-rolled glyphs, like the body map's data-drawn figure). The visual
+language is simply the surface where that principle is most visible.

@@ -2,7 +2,7 @@
 
 > **Just Train** · product design & development
 > **Area:** the add-exercise "Set Targets" step (`AddExerciseSheet`, `NumberField`, `DragStepper`)
-> **Date:** 2026-11-03 · **Status:** shipped (resistance path reworked)
+> **Date:** 2026-11-03 · **Status:** shipped — resistance path reworked
 > **Lens:** aesthetics · affordance · product-story fit
 
 *The smallest of these reports, deliberately — this is an input control, not a visual feature. It
@@ -76,7 +76,8 @@ This is **Capture ergonomics, learned through using the app** — the input shap
 athlete actually hits mid-session. It sits on the **writing** side of the thesis, opposite the three
 reading-side features (the body map, type coding, circuits, which are about seeing). So it's the
 app's deliberate counterexample: it doesn't share their "legible at a glance" spine. What it *does*
-share is the design-values layer — **derive-don't-store** (use-last pulls from history instead of
+share is the principle underneath them — **honest representation** — expressed here as values:
+**derive-don't-store** (use-last pulls from history instead of
 storing a plan weight), **control over speed** (determinate steppers), and **root-cause over
 band-aid** (the focus bug fixed at its source). The same instincts, pointed at the moment of input
 rather than the moment of reading.

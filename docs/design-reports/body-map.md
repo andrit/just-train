@@ -2,7 +2,7 @@
 
 > **Just Train** · product design & development
 > **Area:** Home (`DashboardPage`) — the body heat-map and its tap-in breakdown sheet
-> **Date:** 2026-11-03 · **Status:** shipped (absolute 5-tier scale live, commit `1e2e0bf`)
+> **Date:** 2026-11-03 · **Status:** shipped — absolute 5-tier scale live (commit `1e2e0bf`)
 > **Lens:** aesthetics · affordance · product-story fit
 
 ---

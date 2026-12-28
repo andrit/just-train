@@ -106,3 +106,78 @@ you're in the arisme project. I've recorded it in the arisme memory pointer so i
 
 Once A and B are confirmed I make exactly those edits to the four files, nothing more, and stage them
 for your commit (`docs(design-reports): final-pass — unify through-line + status lines`).
+
+A and B confirmed as your suggestion
+yes port the set.
+one other feature ive been using alot is last set weights. I think we can improve this by including reps, but this is different from set-targets, right? Its a connection fiber between workouts and when we are developing later, we should explore how to improve this. can you make a note in the queue to explore those improvements to make that utility stronger for the athlete? also, consider adding it as a key feature in the reports
+
+---
+## Claude reply — 2026-12-28
+
+**A and B are applied** to the four files in `docs/design-reports/`, exactly as proposed and nothing
+else. They're staged for your commit.
+
+**A — the through-line is now settled.** Both "(offered as a thread, not a law)" hedges are gone, and
+all four closers now name the same principle, **honest representation**. Each one says it a
+different way:
+- `body-map` — unchanged. It already called it "the app's deepest visual principle."
+- `exercise-type-coding` — "the app's design principle — **honest representation** — at the level of
+  colour and mark." The supporting points are unchanged.
+- `circuits` — "carry the app's design principle … into motion." I swapped the old last line ("The same
+  instinct, in motion.") for one that contrasts it with the reading-side reports: "Where the body map
+  and type coding hold still to be read, a circuit has to stay honest while it moves."
+- `set-targets-input` — "the design-values layer" became "the principle underneath them — **honest
+  representation** — expressed here as values:" and then the same three values as before.
+
+**B — the status lines now share one shape:** `shipped — <scope> (<anchor>)`.
+- body-map: `shipped — absolute 5-tier scale live (commit 1e2e0bf)`
+- type-coding: `shipped — lib/exerciseTypeTheme.ts + ExerciseTypeBadge (#25)`
+- circuits: `shipped — v1, resistance-only`
+- set-targets: `shipped — resistance path reworked`
+
+**Arisme port — noted as yes.** It still happens in the arisme repo. The plan stays a single
+"Just Train — design" cluster, framed by the now-settled principle, with internal details (commit
+hashes, task numbers, file paths) stripped out. It gets picked up next time you're in that project.
+
+### "Last time" weights
+
+**You're right that it's a different thing from set-targets.** Set-targets is what you *plan* to do.
+Last time is what you *actually did*, carried forward. That makes it the link between sessions, and
+in the thesis it sits on **Compare** ("am I ahead of last time?"), not on Capture. The confusing part
+is that it currently lives *inside* the set-targets screen, as the "Use last time's weights" switch.
+
+What the code does today, which makes the improvement smaller than it sounds:
+- The live session already carries reps across. The input picks, in order: the ramp, then last
+  session's set at the same position, then your previous set today (`lib/setPrefill.ts`). Reps travel
+  that path too.
+- **The gap is in the planner.** With the switch on, no weight is sent, so weight comes from history.
+  But the reps controls are still sent as planned reps, and in the live input planned reps always
+  beat last time's reps (`ExerciseBlock.tsx`). Your reps are being overridden, not lost.
+- The switch's preview shows weights only (`100 · 100 · 105`), even though the live "Last:" line
+  already shows weight × reps.
+
+So the obvious first move is a "Repeat last time" mode that carries weight *and* reps per set,
+previewed as `100×8 · 100×8 · 105×6`. Set count and an offered progression step (for example +2.5 kg
+once every rep was hit) come after that. **It's in the queue as task #32** (explore only, nothing
+built), with the code map and five open questions: the toggle's shape, the preview, the progression
+nudge, coverage for circuits, split sets and cardio, and which session counts as "last time."
+
+**As a key feature in the reports, I'd make it a fifth standalone report, not a section of
+set-targets.**
+- **Why separate:** its story is different (continuity, the Compare leg), and the report queue's rule
+  is one report per feature. Folding it into set-targets would bury the part you actually use most
+  under the planning screen.
+- **Why not right now:** a report written today would describe the version where planned reps
+  override last time. Better to render it after #32 settles the shape. Then the report can carry
+  that decision as a beat, the way body-map carries the 5-tier change.
+- **What I'd do now:** add it to the tail of `story/backlog.md` as item 5, "Last time — the link
+  between sessions," marked *waits on #32*. I haven't added it yet, because the backlog is your
+  queue.
+
+Commit message for the staged report edits:
+`docs(design-reports): final-pass — unify through-line + status lines`
+
+Open for you:
+- [ ] Add "Last time" to the report backlog as item 5, waiting on #32: yes · not yet
+_— end Claude reply —_
+---

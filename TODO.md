@@ -42,7 +42,7 @@ In `.workbench/designer/current/`. Both need the writer's OK before anything cha
   runs in CI; (2) `0000_baseline.sql` has no real SQL, so the migrations can't build an empty
   database. Suggests real baseline SQL, a CI check that migrates an empty database and can fail,
   and gitleaks + a dependency gate.
-  **VETTED 2026-12-28 → task #33**, plan `.workbench/designer/current/task-plan-migration-squash.md`
+  **VETTED 2026-12-28 → task #33**, plan `discussions/migrationSquash/migration-squash-plan.md`
   (AWAITING writer confirm). Claims 1–2 true. Also: prod's `__drizzle_migrations` stops at 0001
   (0002–0012 hand-applied, never recorded), so `drizzle-kit migrate` on prod would fail →
   DO-NOT-RUN warning added to `docs/DEPLOYMENT.md` step 2. Task 1 (drift report) is a hard gate.

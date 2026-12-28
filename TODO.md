@@ -2,6 +2,9 @@
 
 _Resume pointer. Updated 2026-11-19. Full handover is in the `self:session-close` memory (read via `session_start`)._
 
+> **Housekeeping (added 2026-12-01):** delete `/workspace/.workbench/stage4-writetest.md` — it's a
+> leftover write-path test from the projects-folder migration, kept as evidence; safe to remove next time.
+
 ## Load first on resume
 - `session_start` (Mode B — mandatory), then this file.
 - **Story rig status:** `story/backlog.md` — the oracle-storygen side-saddle (mounted at `story/`,
@@ -25,7 +28,7 @@ From 2026-11-17 (both committed, CI green — glance only, no code pending):
    identifiers + heat buckets); two set-level editorial calls surfaced (NOT applied, companion):
    **(A)** the 4 closers disagree on the through-line's stance (settle vs "offered as a thread, not a
    law") — rec = settle/drop the hedge; **(B)** unify the 4 `Status:` lines. **Review note + confirm
-   checklist:** `.workbench/designer/current/design-reports-final-pass-note.md`.
+   checklist:** `discussions/designReports/design-reports-final-pass-note.md`.
    **On resume:** check the note for the writer's confirm → if yes, apply exactly those edits to the 4
    files, stage, commit `docs(design-reports): final-pass — unify through-line + status lines`. Then
    the thread is closed. Per-piece garden: `story/garden/<section>/`; vets:

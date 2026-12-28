@@ -36,6 +36,14 @@ if [[ "$scratch_db" != *_ci_drift ]]; then
   exit 1
 fi
 
+# The schema files import enums from @trainer-app/shared, so push needs its compiled build.
+shared_dist="$(dirname "$0")/../../../packages/shared/dist/index.js"
+if [[ ! -f "$shared_dist" ]]; then
+  echo "Refusing: packages/shared is not built. From the repo root run:" >&2
+  echo "  pnpm --filter @trainer-app/shared build" >&2
+  exit 1
+fi
+
 if [[ -n "${PG_BIN:-}" ]]; then
   export PATH="$PG_BIN:$PATH"
 fi
@@ -71,6 +79,19 @@ pg_dump "${flags[@]}" "$PROD_URL" | clean > "$out/prod.sql"
 echo "== rebuilding scratch from the code (drizzle-kit push)"
 psql -q "$SCRATCH_URL" -c 'DROP SCHEMA IF EXISTS drizzle CASCADE; DROP SCHEMA public CASCADE; CREATE SCHEMA public;'
 TEST_DATABASE_URL="$SCRATCH_URL" pnpm exec drizzle-kit push --config drizzle.ci.config.ts
+
+# drizzle-kit can print an error and still exit 0, so check the result, not the exit code:
+# an empty scratch database must never be reported as "drift".
+count_tables() {
+  psql "$1" -Atc "select count(*) from information_schema.tables where table_schema='public' and table_type='BASE TABLE'"
+}
+prod_tables="$(count_tables "$PROD_URL")"
+code_tables="$(count_tables "$SCRATCH_URL")"
+echo "tables: prod=$prod_tables code=$code_tables"
+if [[ "$code_tables" -eq 0 ]]; then
+  echo "FAILED: push built no tables (see the drizzle-kit output above). No verdict." >&2
+  exit 1
+fi
 
 echo "== dumping code schema"
 pg_dump "${flags[@]}" "$SCRATCH_URL" | clean > "$out/code.sql"

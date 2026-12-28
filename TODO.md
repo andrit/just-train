@@ -1,6 +1,6 @@
 # TODO — Trainer (Just Train) · Phase 19 Go Live
 
-_Resume pointer. Updated 2026-11-19. Full handover is in the `self:session-close` memory (read via `session_start`)._
+_Resume pointer. Updated 2026-12-28. Full handover is in the `self:session-close` memory (read via `session_start`)._
 
 > **Housekeeping (added 2026-12-01):** delete `/workspace/.workbench/stage4-writetest.md` — it's a
 > leftover write-path test from the projects-folder migration, kept as evidence; safe to remove next time.
@@ -21,30 +21,44 @@ From 2026-11-17 (both committed, CI green — glance only, no code pending):
 2. **Add Exercise "All types":** open Add Exercise → "All types" → confirm late-alphabet resistance
    staples (Squat, Deadlift, RDL, Overhead Press) now appear (the 30-item cap is gone).
 
-## ▶ NEXT — three near-term priorities (the emphasis)
-1. **FINISH THE PRODUCT STORIES (#27) — AWAITING WRITER CONFIRM.** Final-draft pass across the 4
-   committed reports in `docs/design-reports/` (`body-map`, `exercise-type-coding`, `circuits`,
-   `set-targets-input`). **Done 2026-11-19:** factual pass — reports verified clean vs source (all
-   identifiers + heat buckets); two set-level editorial calls surfaced (NOT applied, companion):
-   **(A)** the 4 closers disagree on the through-line's stance (settle vs "offered as a thread, not a
-   law") — rec = settle/drop the hedge; **(B)** unify the 4 `Status:` lines. **Review note + confirm
-   checklist:** `discussions/designReports/design-reports-final-pass-note.md`.
-   **On resume:** check the note for the writer's confirm → if yes, apply exactly those edits to the 4
-   files, stage, commit `docs(design-reports): final-pass — unify through-line + status lines`. Then
-   the thread is closed. Per-piece garden: `story/garden/<section>/`; vets:
-   `story/compost-heap/<N>-*-machinima.md` `## Afterward`.
-   **Parked idea (cross-project):** add the 4 reports to the arisme Just Train study at `/work/just-train`
-   — happens in the arisme repo, logged in the arisme memory + the review note.
-2. **DISCUSS CONTENT MARKETING + STRATEGIES (#28).** Unscoped — channels / format / audience / cadence.
+## ▶ NEXT — near-term priorities (the emphasis)
+1. **DISCUSS CONTENT MARKETING + STRATEGIES (#28).** Unscoped — channels / format / audience / cadence.
    The 4 design reports are natural **feedstock** (their aesthetics/affordance/product-story angles);
    can run companion-first through the rig. Decide direction with the designer.
-3. **DISCUSS THE PLYOMETRICS MACHINIMA REPLY (#29).** Read `discussions/addPlyometrics/addPlyometrics-init-machinima.md`.
+2. **DISCUSS THE PLYOMETRICS MACHINIMA REPLY (#29).** Read `discussions/addPlyometrics/addPlyometrics-init-machinima.md`.
    The knot: **new 6th workout type vs calisthenics sub-mode** — the real cost is a 6th categorical
    hue at the palette CVD ceiling; metrics mostly composable (reps + #21 distance + RPE-like "pop");
    the non-composable gap is modality-aware PRs (plyo = best jump/distance). **Standing offer:** run
    the dataviz validator to test whether a CVD-safe 6th type-hue even exists before the type-vs-sub-mode call.
+3. **EXPLORE "LAST TIME" CARRY-OVER (#32).** Explore only; decide the direction with the writer
+   before building. The writer leans on "Use last time's weights" and wants reps carried too.
+   Verified gap: with the switch on, the planner still sends planned reps, and planned reps beat last
+   time's reps in the live input (`ExerciseBlock.tsx`). Reps already flow through `lib/setPrefill.ts`.
+   The preview shows weights only. First move to discuss: a "Repeat last time" mode (weight × reps per
+   set). Code map + five open questions are in the task notes. Report item 5 in `story/backlog.md`
+   waits on this.
 
-## Done this session (2026-11-17) — all committed, CI green
+## Workbench notes (Mode A) — read, not yet acted on
+In `.workbench/designer/current/`. Both need the writer's OK before anything changes.
+- **`modeA-note-migration-chain-and-gates.md` (2026-12-21).** Claims, NOT yet verified here:
+  (1) CI builds the test database with `drizzle-kit push`, so `apps/backend/drizzle/*.sql` never
+  runs in CI; (2) `0000_baseline.sql` has no real SQL, so the migrations can't build an empty
+  database. Suggests real baseline SQL, a CI check that migrates an empty database and can fail,
+  and gitleaks + a dependency gate. First step: check claims 1–2 against `ci.yml` and `drizzle/`.
+- **`modeA-note-old-backup-file-2026-12-24.md`.** Stop tracking the empty `.workbench/backup.sql.gz`:
+  `git rm --cached` it + add `.workbench/backup.sql.gz*` to `.gitignore`, then commit.
+
+## Done this session (2026-12-28) — all committed
+- **Design-reports final pass (#27) CLOSED.** A: through-line settled as **honest representation**
+  in all four closers, hedges removed. B: Status lines unified to `shipped — <scope> (<anchor>)`.
+  Record: `discussions/designReports/design-reports-final-pass-note.md` (moved there from
+  `.workbench/designer/current/`; discussions that need the writer's reply now go in `discussions/`).
+- **Arisme port confirmed yes:** add the 4 reports to the arisme Just Train study at `/work/just-train`
+  as one cluster framed by the settled principle, internal details stripped. Happens in the arisme repo.
+- **Task #32 created** (last-time carry-over explore) and **report backlog item 5 "Last time"** added
+  (`story/backlog.md`, waits on #32).
+
+## Prior session (2026-11-17) — all committed, CI green
 - **Edit a logged set during a live session** (`bd77ec7`). Pencil on each logged spine row → inline
   `SetEditRow` over the metrics the set records (resistance weight+reps; other types time/distance/
   level/reps). `useEditSet` wired in for the first time + widened + offline-aware. **Freeze enforced

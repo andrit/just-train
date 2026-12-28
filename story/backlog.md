@@ -3,7 +3,7 @@ kind: backlog
 status: living · the queue that feeds development — FIFO by default, reorderable
 author: claude (on the writer's instruction)
 created: 2026-11-02
-updated: 2026-11-02
+updated: 2026-12-28
 ---
 
 # Report Backlog — Just Train design & development pieces
@@ -56,6 +56,15 @@ These are **product design & development reports**. Each one is read through thr
 
 <!-- ADD NEW ITEMS BELOW THIS LINE (new items append to the tail by default) -->
 
+5. **Last time — the link between sessions** — ⏸ **WAITS ON task #32** (the explore pass on how the
+   feature should carry forward). What you actually did last session, brought into this one: the
+   "Use last time's weights" switch in the planner, the live "Last:" line, and the per-position
+   prefill (`lib/setPrefill.ts`). It sits on the **Compare** leg of the thesis ("am I ahead of last
+   time?"), not Capture, which is why it gets its own report and isn't a section of set-targets.
+   Render it **after** #32 settles the design, so the report can carry that decision as a beat (the
+   way body-map carries the 5-tier change). *(Requested by the writer 2026-12-28; reasoning in
+   discussions/designReports/design-reports-final-pass-note.md.)*
+
 ## Queue log
 
 - **2026-11-02** — initial three items added (FIFO order was: body map, type coding, circuits).
@@ -75,6 +84,9 @@ These are **product design & development reports**. Each one is read through thr
 - **2026-11-03** — rendered **set-targets** (full cycle). **All four reports drafted** in
   `docs/design-reports/`. All four garden clusters planted (33 notes total); every loose thread in MAP
   fulfilled. Next: writer's final-draft pass across the set; reports still **unstaged** for review.
+- **2026-12-28** — final-draft pass closed: through-line settled as **honest representation**
+  across all four reports and status lines unified (committed). Added item 5, **Last time**, to the
+  tail on the writer's instruction. It waits on task #32 before rendering.
 
 ## Done
 

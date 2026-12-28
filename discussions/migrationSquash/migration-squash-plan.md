@@ -3,7 +3,7 @@
 fails when a schema change ships without a migration or a migration can't apply.
 **Written:** 2026-12-28
 **Source:** workbench note `modeA-note-migration-chain-and-gates.md` (2026-12-21), vetted 2026-12-28.
-**Status:** DISCUSSION DRAFT. Reply at the bottom. On the writer's "execute", the clean plan is
+**Status:** FROZEN 2026-12-28 (finalized; see the end). The clean plan was
 transcribed to `.workbench/designer/current/task-plan-migration-squash.md` and this file is frozen.
 
 ## Vetted facts (2026-12-28)
@@ -93,3 +93,8 @@ prod = code would bake the drift in. Task 3 waits until task 2's file is committ
   new-package check). These are item 9 of the workbench note; do them after this plan.
 - The drizzle 0.30 → 0.45 upgrade (last in the maintenance queue). It's easier after this plan, because
   the CI gate will catch migration breaks.
+
+---
+**FROZEN 2026-12-28.** The writer said "execute". The clean plan is at
+`.workbench/designer/current/task-plan-migration-squash.md` (task #33). Changes go there from now on.
+A real change of direction reopens this file with a dated reply, and the plan is transcribed again.

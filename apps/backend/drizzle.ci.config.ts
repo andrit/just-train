@@ -6,7 +6,8 @@
  *     must not be able to point `push` — or the truncating harness — at dev data)
  *   - strict: false — `push` must not prompt for confirmation; CI has no stdin.
  *
- * Used by: `pnpm --filter backend test:db:prepare` (= drizzle-kit push --config drizzle.ci.config.ts)
+ * Used by: `pnpm --filter backend test:db:prepare` (= drizzle-kit migrate --config drizzle.ci.config.ts),
+ *          and scripts/schema-drift.sh + scripts/migration-check.sh (push and migrate into scratch DBs).
  */
 
 import type { Config } from 'drizzle-kit'

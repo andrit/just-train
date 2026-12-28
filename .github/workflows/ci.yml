@@ -10,7 +10,10 @@
 #   2. TypeScript typecheck across all packages
 #   3. ESLint across all packages
 #   4. Unit tests (Vitest — backend)        ← Phase 2 addition
-#   5. Build check
+#   5. Migration gate (2026-12-28, task #33): no schema change without a migration;
+#      the chain builds the code's schema from empty; re-running it is a no-op
+#   6. Real-database lane on the MIGRATED schema (what prod runs)
+#   7. Build check
 #
 # PHASE 2 ADDITION: Test step runs Vitest on the backend.
 # Tests are FAST — no real DB, no real HTTP server, pure mocks.
@@ -18,7 +21,6 @@
 #
 # FUTURE ADDITIONS:
 #   - Playwright E2E tests (Phase 5)
-#   - Database migration dry-run check (Phase 6)
 # ------------------------------------------------------------
 
 name: CI
@@ -34,12 +36,13 @@ jobs:
     name: Typecheck, Lint, Test & Build
     runs-on: ubuntu-latest
 
-    # Real Postgres for the ownership matrix (security gate G3). The unit lane
-    # never connects; the db lane below builds the schema with drizzle-kit push
-    # and truncates freely — this database exists only for the job.
+    # Real Postgres for the migration gate and the ownership matrix (security gate G3).
+    # The unit lane never connects; the db lane below builds the schema with
+    # drizzle-kit migrate and truncates freely — this database exists only for the job.
+    # Major version matches prod (Postgres 18, confirmed 2026-12-28).
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env:
           POSTGRES_USER:     ci
           POSTGRES_PASSWORD: ci
@@ -99,10 +102,49 @@ jobs:
           COOKIE_SECRET:   ci-test-cookie-secret-32-bytes!!
           NODE_ENV:        test
 
+      # ── Migration gate (task #33) ─────────────────────────────────────────
+      # (a) A schema change without its migration: `generate` would write a new file.
+      #     This is the templates.type incident (CLAUDE.md build rule 5) caught at merge.
+      #     drizzle.config.ts needs DATABASE_URL to load; generate never connects.
+      #     The timeout turns a rename prompt (no TTY in CI) into a failure, not a hang.
+      - name: "Migration gate: every schema change has a migration"
+        run: |
+          timeout 120 pnpm --filter backend exec drizzle-kit generate
+          changes="$(git status --porcelain -- apps/backend/drizzle)"
+          if [ -n "$changes" ]; then
+            echo "::error::The schema changed without a migration. Run 'pnpm db:generate' in apps/backend and commit the result."
+            echo "$changes"
+            exit 1
+          fi
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci_db
+
+      # pg_dump must be >= the server's major version; the runner ships an older client.
+      - name: Install Postgres 18 client
+        run: |
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-18
+
+      # (b)+(c) Empty database → migrate must build exactly what push builds, record every
+      #     journal entry, and a second migrate must change nothing. See the script header.
+      - name: "Migration gate: the chain builds the code's schema"
+        run: |
+          createdb trainer_ci_push
+          createdb trainer_ci_migrate
+          apps/backend/scripts/migration-check.sh
+        env:
+          PG_BIN:      /usr/lib/postgresql/18/bin
+          PGHOST:      localhost
+          PGUSER:      ci
+          PGPASSWORD:  ci
+          PUSH_URL:    postgresql://ci:ci@localhost:5432/trainer_ci_push
+          MIGRATE_URL: postgresql://ci:ci@localhost:5432/trainer_ci_migrate
+
       # Real-database lane (security gate G3): every parameterised route called
       # as trainer B against trainer A's ids must 404, plus the purge-order proof.
-      # Schema comes from drizzle-kit push (the migration chain has no true
-      # baseline); the CI drizzle config reads TEST_DATABASE_URL and is non-interactive.
+      # Schema comes from drizzle-kit migrate — the same chain prod runs (since task #33;
+      # before that it was push, because the chain had no true baseline).
       - name: Prepare test database
         run: pnpm --filter backend test:db:prepare
         env:

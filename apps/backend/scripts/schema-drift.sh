@@ -12,10 +12,18 @@
 #
 # Output (gitignored): db-backups/drift/{prod,code}.sql and drift.diff
 #
-# Run from apps/backend:
-#   createdb trainer_ci_drift          # once
-#   SCRATCH_URL=postgresql://localhost:5432/trainer_ci_drift ./scripts/schema-drift.sh
-#   (put user:password@ in SCRATCH_URL if your local Postgres needs it)
+# Versions: pg_dump must be >= the prod server (prod is Postgres 18), and the scratch server
+# should match prod's major version, or the diff fills with version-only differences.
+# Set PG_BIN to the folder holding a matching pg_dump/psql (default: whatever is on PATH).
+#
+# Run from apps/backend (scratch = throwaway Postgres 18 in Docker on port 5433):
+#   brew install postgresql@18
+#   docker run -d --name trainer-drift -p 5433:5432 \
+#     -e POSTGRES_PASSWORD=drift -e POSTGRES_DB=trainer_ci_drift postgres:18
+#   export PG_BIN="$(brew --prefix postgresql@18)/bin"
+#   export SCRATCH_URL=postgresql://postgres:drift@localhost:5433/trainer_ci_drift
+#   ./scripts/schema-drift.sh
+# Afterwards: docker rm -f trainer-drift
 
 set -euo pipefail
 
@@ -26,6 +34,10 @@ scratch_db="${scratch_db%%\?*}"
 if [[ "$scratch_db" != *_ci_drift ]]; then
   echo "Refusing: scratch database name must end in _ci_drift (got '$scratch_db')." >&2
   exit 1
+fi
+
+if [[ -n "${PG_BIN:-}" ]]; then
+  export PATH="$PG_BIN:$PATH"
 fi
 
 read -rsp "Prod URL (DATABASE_PUBLIC_URL from Railway): " PROD_URL
@@ -44,6 +56,14 @@ echo "== versions"
 echo "pg_dump:      $(pg_dump --version)"
 echo "prod server:  $(psql "$PROD_URL" -Atc 'show server_version')"
 echo "local server: $(psql "$SCRATCH_URL" -Atc 'show server_version')"
+
+prod_major="$(psql "$PROD_URL" -Atc 'show server_version_num')"
+local_major="$(psql "$SCRATCH_URL" -Atc 'show server_version_num')"
+if [[ "${prod_major:0:2}" != "${local_major:0:2}" ]]; then
+  echo "Refusing: scratch server major version (${local_major:0:2}) differs from prod (${prod_major:0:2})." >&2
+  echo "The diff would mix version noise with real drift. See the header for a matching scratch server." >&2
+  exit 1
+fi
 
 echo "== dumping prod schema"
 pg_dump "${flags[@]}" "$PROD_URL" | clean > "$out/prod.sql"

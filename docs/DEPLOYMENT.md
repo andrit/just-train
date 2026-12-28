@@ -125,6 +125,16 @@ Sentry event). Password recovery is therefore unavailable until email is configu
    cd apps/backend && npx drizzle-kit generate
    ```
 2. Apply pending migrations to production (get the URL from Railway → Postgres → Variables → `DATABASE_PUBLIC_URL`; never save it to a file):
+
+   > ⛔ **DO NOT RUN THIS STEP RIGHT NOW (2026-12-28).** Prod's migration record
+   > (`drizzle.__drizzle_migrations`) only lists `0000` and `0001`. Migrations `0002`–`0012` were
+   > applied to prod by hand (`docs/sql/`) and never recorded, so `drizzle-kit migrate` would try
+   > to replay all 11 and fail. It runs in one transaction, so nothing is half-applied, but the
+   > migrate fails. Until the migration squash lands
+   > (`.workbench/designer/current/task-plan-migration-squash.md`), keep applying schema changes
+   > with the hand SQL path below (`docs/sql/` → verify → push) and run `drizzle-kit generate`
+   > so the code and migration files stay in step.
+
    ```bash
    cd apps/backend && DATABASE_URL="<prod-url>" npx drizzle-kit migrate
    ```

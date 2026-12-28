@@ -47,3 +47,6 @@ db-backups/
 
 # outbox to the workbench (Mode A) — local handoff, read via mount
 forModeA/
+
+# Old per-project DB dump path; the workbench now backs up projects itself (2026-12-24)
+.workbench/backup.sql.gz*

@@ -2,9 +2,6 @@
 
 _Resume pointer. Updated 2026-12-28. Full handover is in the `self:session-close` memory (read via `session_start`)._
 
-> **Housekeeping (added 2026-12-01):** delete `/workspace/.workbench/stage4-writetest.md` — it's a
-> leftover write-path test from the projects-folder migration, kept as evidence; safe to remove next time.
-
 ## Load first on resume
 - `session_start` (Mode B — mandatory), then this file.
 - **Story rig status:** `story/backlog.md` — the oracle-storygen side-saddle (mounted at `story/`,
@@ -44,9 +41,13 @@ In `.workbench/designer/current/`. Both need the writer's OK before anything cha
   (1) CI builds the test database with `drizzle-kit push`, so `apps/backend/drizzle/*.sql` never
   runs in CI; (2) `0000_baseline.sql` has no real SQL, so the migrations can't build an empty
   database. Suggests real baseline SQL, a CI check that migrates an empty database and can fail,
-  and gitleaks + a dependency gate. First step: check claims 1–2 against `ci.yml` and `drizzle/`.
-- **`modeA-note-old-backup-file-2026-12-24.md`.** Stop tracking the empty `.workbench/backup.sql.gz`:
-  `git rm --cached` it + add `.workbench/backup.sql.gz*` to `.gitignore`, then commit.
+  and gitleaks + a dependency gate.
+  **VETTED 2026-12-28 → task #33**, plan `.workbench/designer/current/task-plan-migration-squash.md`
+  (AWAITING writer confirm). Claims 1–2 true. Also: prod's `__drizzle_migrations` stops at 0001
+  (0002–0012 hand-applied, never recorded), so `drizzle-kit migrate` on prod would fail →
+  DO-NOT-RUN warning added to `docs/DEPLOYMENT.md` step 2. Task 1 (drift report) is a hard gate.
+- ✅ **`modeA-note-old-backup-file-2026-12-24.md` DONE 2026-12-28:** `.workbench/backup.sql.gz`
+  untracked + ignored (`.gitignore`), file deleted; `.workbench/stage4-writetest.md` deleted too.
 
 ## Done this session (2026-12-28) — all committed
 - **Design-reports final pass (#27) CLOSED.** A: through-line settled as **honest representation**

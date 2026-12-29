@@ -34,7 +34,8 @@ count_tables() {
 
 # Empties a scratch database. Callers must have checked the name guard first.
 wipe_scratch() {
-  psql -q "$1" -c 'DROP SCHEMA IF EXISTS drizzle CASCADE; DROP SCHEMA public CASCADE; CREATE SCHEMA public;'
+  # client_min_messages hides the per-object "drop cascades to …" notices; warnings and errors still show.
+  psql -q "$1" -c 'SET client_min_messages = warning; DROP SCHEMA IF EXISTS drizzle CASCADE; DROP SCHEMA public CASCADE; CREATE SCHEMA public;'
 }
 
 # require_db_suffix <url> <suffix> — refuse any database whose name doesn't end in <suffix>.

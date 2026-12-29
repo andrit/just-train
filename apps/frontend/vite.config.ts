@@ -12,6 +12,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { sentryVitePlugin } from '@sentry/vite-plugin'
+import { visualizer } from 'rollup-plugin-visualizer'
 import path from 'path'
 
 // Source-map upload so production errors symbolicate to TSX file:line. Only
@@ -149,6 +150,13 @@ export default defineConfig({
       },
     }),
     ...sentryUpload,
+
+    // Diagnostic bundle analyzer — only when ANALYZE is set, so normal + Vercel
+    // builds are unaffected. Run:  ANALYZE=1 pnpm --filter frontend build
+    // → writes (and opens) dist/stats.html with a gzip/brotli treemap.
+    ...(process.env.ANALYZE
+      ? [visualizer({ filename: 'dist/stats.html', template: 'treemap', gzipSize: true, brotliSize: true, open: true })]
+      : []),
   ],
 
   build: {

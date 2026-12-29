@@ -2,16 +2,20 @@
 
 _Resume pointer. Updated 2026-12-29. Full handover is in the `self:session-close` memory (read via `session_start`)._
 
-## Last step (checkpoint 2026-12-29)
-Migration squash #33 finished and committed (last commit `5cf7656`): one generated baseline, prod
-record in step, CI migration gate on Postgres 18 (green), one schema procedure in `docs/DEPLOYMENT.md` 1d.
+## Last step (checkpoint 2026-12-29, second)
+Opened the #32 "last time" discussion: `discussions/lastTimeCarryOver/lastTimeCarryOver-init.md`
+(committed). No code changed. Before that, same day: migration squash #33 finished and committed
+(`5cf7656`); any schema change follows `docs/DEPLOYMENT.md` 1d.
 
 ## Next step
-Pick the next emphasis with the writer: #28 content marketing, #29 plyometrics, or #32 "last time"
-explore (below). Remind them of the two owed on-device verifies.
+Check the #32 discussion file for the writer's in-file reply and continue it (on "execute",
+transcribe to `.workbench/designer/current/task-plan-last-time-carry-over.md` and freeze the folder).
+Otherwise pick #28 content marketing or #29 plyometrics with the writer. Remind them of the two owed
+on-device verifies.
 
 ## Load first on resume
 - `session_start` (Mode B — mandatory), then this file.
+- **#32 discussion:** `discussions/lastTimeCarryOver/lastTimeCarryOver-init.md` — read for the writer's reply.
 - **Story rig status:** `story/backlog.md` — the oracle-storygen side-saddle (mounted at `story/`,
   companion-first; garden laid out as **Victory Gardens** — section subdirs, conceptually flat).
 - **Idea inbox:** `discussions/offline-task-idea-inbox/` — designer's out-of-session drop-box; triage
@@ -35,13 +39,11 @@ From 2026-11-17 (both committed, CI green — glance only, no code pending):
    hue at the palette CVD ceiling; metrics mostly composable (reps + #21 distance + RPE-like "pop");
    the non-composable gap is modality-aware PRs (plyo = best jump/distance). **Standing offer:** run
    the dataviz validator to test whether a CVD-safe 6th type-hue even exists before the type-vs-sub-mode call.
-3. **EXPLORE "LAST TIME" CARRY-OVER (#32).** Explore only; decide the direction with the writer
-   before building. The writer leans on "Use last time's weights" and wants reps carried too.
-   Verified gap: with the switch on, the planner still sends planned reps, and planned reps beat last
-   time's reps in the live input (`ExerciseBlock.tsx`). Reps already flow through `lib/setPrefill.ts`.
-   The preview shows weights only. First move to discuss: a "Repeat last time" mode (weight × reps per
-   set). Code map + five open questions are in the task notes. Report item 5 in `story/backlog.md`
-   waits on this.
+3. **EXPLORE "LAST TIME" CARRY-OVER (#32) — discussion OPEN.** Working copy:
+   `discussions/lastTimeCarryOver/lastTimeCarryOver-init.md` (framing, verified code map, leans, six
+   open questions, links to related discussions/designs). New finding there: cardio reps have no
+   last-time fallback (`ExerciseBlock.tsx:157`). Explore only; no build before the writer's "execute".
+   Report item 5 in `story/backlog.md` waits on this.
 
 ## Workbench notes (Mode A)
 In `.workbench/designer/current/`.

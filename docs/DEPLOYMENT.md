@@ -118,38 +118,47 @@ Sentry event). Password recovery is therefore unavailable until email is configu
 > `template_workouts`) never did, so prod ran an old nested schema against flat code and
 > `GET /sessions/:id` 500'd. Use generated migrations for prod — they apply drops.
 
-**Discipline (every schema change):**
+**One procedure for every schema change (since 2026-12-28, task #33).** Generated migrations
+are the **only** way schema reaches prod. `docs/sql/` is for one-off **data** fixes (below), not
+schema. Before 2026-12-28 schema went in by hand SQL and was never recorded; the chain was squashed
+into one generated baseline (`apps/backend/drizzle/0000_baseline.sql`) and prod's record
+(`drizzle.__drizzle_migrations`) was brought in step — release note
+`docs/release-notes/migration-squash-baseline.md`.
 
-1. After changing anything in `apps/backend/src/db/schema/`, generate a migration and commit it alongside the schema change:
+1. **Change the schema, generate, commit both together** (from `apps/backend`):
    ```bash
-   cd apps/backend && npx drizzle-kit generate
+   pnpm db:generate
    ```
-2. Apply pending migrations to production (get the URL from Railway → Postgres → Variables → `DATABASE_PUBLIC_URL`; never save it to a file):
-
-   > ⛔ **DO NOT RUN THIS STEP RIGHT NOW (2026-12-28).** Prod's migration record
-   > (`drizzle.__drizzle_migrations`) only lists `0000` and `0001`. Migrations `0002`–`0012` were
-   > applied to prod by hand (`docs/sql/`) and never recorded, so `drizzle-kit migrate` would try
-   > to replay all 11 and fail. It runs in one transaction, so nothing is half-applied, but the
-   > migrate fails. Until the migration squash lands
-   > (`discussions/migrationSquash/migration-squash-plan.md`), keep applying schema changes
-   > with the hand SQL path below (`docs/sql/` → verify → push) and run `drizzle-kit generate`
-   > so the code and migration files stay in step.
-
+   Read the generated `drizzle/NNNN_*.sql` before committing. A rename prompts interactively —
+   answer it locally. **CI enforces this step:** it runs `drizzle-kit generate`, fails if a new file
+   appears (schema changed without a migration), then builds a scratch database from empty with
+   `migrate`, compares it with `push`, and re-runs `migrate` to prove it is a no-op
+   (`scripts/migration-check.sh`).
+2. **Apply to prod before pushing code that uses it** (column *add*: SQL first, then code —
+   Drizzle's `findFirst` selects every column, so code that knows a new `trainers` column breaks
+   *login* until the column exists; old code ignores an extra column). From `apps/backend`, zsh, one
+   line at a time (URL: Railway → Postgres → Variables → `DATABASE_PUBLIC_URL`; never save it):
    ```bash
-   cd apps/backend && DATABASE_URL="<prod-url>" npx drizzle-kit migrate
+   read -rs "DATABASE_URL?Prod URL: "; echo
+   export DATABASE_URL
+   pnpm exec drizzle-kit migrate
    ```
+   The migrator runs every journal entry newer than the newest recorded `created_at`, all in one
+   transaction (a failure leaves prod unchanged). It reads only that timestamp — it never compares
+   hashes — so **never hand-insert or delete rows** in `drizzle.__drizzle_migrations`.
+   A shell `DATABASE_URL` overrides `apps/backend/.env`; forgetting the export hits the local DB.
+3. **Verify prod equals the code** (scratch Postgres 18 in Docker; see the script header):
+   ```bash
+   ./scripts/schema-drift.sh     # must print: NO DRIFT
+   ```
+4. Push the code.
 
-**Order on a column *add*: SQL to prod first, then push the code.** Drizzle's `findFirst`
-selects every column of the table, so code that knows about a new column fails on a
-database that doesn't have it yet — a new `trainers` column breaks *login* until the
-`ALTER TABLE` lands. Additive columns are safe to apply ahead of the deploy (old code
-ignores them), so the sequence is: `psql … -f docs/sql/<migration>.sql` → verify → `git push`.
-Column *drops* are the reverse (code first, then SQL) and need a two-deploy dance — avoid.
+Column *drops* run the other way (code that no longer reads the column ships first, the migration
+in a later deploy) — avoid when possible.
 
 `db:push` is for the **local** dev DB only (fast iteration, no migration files). It must
-never touch production. If prod and code ever diverge, diff prod's live columns against
-the schema (`docs/utilities/dump-db-schema-csv.sh` in the workbench) before writing a
-reconciliation migration — the code in `db/schema/*` is the authority, not `push`.
+never touch production. If prod and code ever diverge, `scripts/schema-drift.sh` shows exactly
+where; the code in `db/schema/*` is the authority — fix it with a generated migration.
 
 **One-off data migrations (dedup, backfill, repoint, delete) default to `ROLLBACK`.**
 Any hand-written SQL that mutates production *data* (not schema) must be authored so the
@@ -286,7 +295,7 @@ Redeploy the backend after updating the variable.
 → Confirm `NODE_ENV=production` is set — this enables `secure` + `sameSite=none` on the cookie
 
 **Database errors on first deploy**
-→ Run `railway run pnpm --filter backend db:push` to apply the schema
+→ Apply the migrations with `drizzle-kit migrate` (section 1d, step 2) — never `db:push` against prod
 
 **Build fails on Railway**
 → Check that `pnpm-lock.yaml` is committed to the repo

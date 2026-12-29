@@ -1,6 +1,6 @@
 # TODO — Trainer (Just Train) · Phase 19 Go Live
 
-_Resume pointer. Updated 2026-12-28. Full handover is in the `self:session-close` memory (read via `session_start`)._
+_Resume pointer. Updated 2026-12-29. Full handover is in the `self:session-close` memory (read via `session_start`)._
 
 ## Load first on resume
 - `session_start` (Mode B — mandatory), then this file.
@@ -35,17 +35,14 @@ From 2026-11-17 (both committed, CI green — glance only, no code pending):
    set). Code map + five open questions are in the task notes. Report item 5 in `story/backlog.md`
    waits on this.
 
-## Workbench notes (Mode A) — read, not yet acted on
-In `.workbench/designer/current/`. Both need the writer's OK before anything changes.
-- **`modeA-note-migration-chain-and-gates.md` (2026-12-21).** Claims, NOT yet verified here:
-  (1) CI builds the test database with `drizzle-kit push`, so `apps/backend/drizzle/*.sql` never
-  runs in CI; (2) `0000_baseline.sql` has no real SQL, so the migrations can't build an empty
-  database. Suggests real baseline SQL, a CI check that migrates an empty database and can fail,
-  and gitleaks + a dependency gate.
-  **VETTED 2026-12-28 → task #33**, plan `discussions/migrationSquash/migration-squash-plan.md`
-  (AWAITING writer confirm). Claims 1–2 true. Also: prod's `__drizzle_migrations` stops at 0001
-  (0002–0012 hand-applied, never recorded), so `drizzle-kit migrate` on prod would fail →
-  DO-NOT-RUN warning added to `docs/DEPLOYMENT.md` step 2. Task 1 (drift report) is a hard gate.
+## Workbench notes (Mode A)
+In `.workbench/designer/current/`.
+- ✅ **`modeA-note-migration-chain-and-gates.md` → task #33 DONE 2026-12-29.** Chain squashed to one
+  generated baseline, recorded in prod, CI migration gate on Postgres 18 (proven red, first run green),
+  one deploy procedure (`docs/DEPLOYMENT.md` 1d). Plan: `.workbench/designer/current/task-plan-migration-squash.md`;
+  release note `docs/release-notes/migration-squash-baseline.md`. **Still open from that note:**
+  gitleaks + dependency gate in CI (not started); drizzle 0.30 → 0.45 upgrade (out of scope).
+  Scratch container `trainer-drift` on the Mac can go: `docker rm -f trainer-drift`.
 - ✅ **`modeA-note-old-backup-file-2026-12-24.md` DONE 2026-12-28:** `.workbench/backup.sql.gz`
   untracked + ignored (`.gitignore`), file deleted; `.workbench/stage4-writetest.md` deleted too.
 

@@ -7,6 +7,26 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased] — Weight Ramp + Library Additions
 
+### Chore — migration chain squashed; one schema path to prod; CI migration gate (2026-12-28/29, task #33)
+- **Why:** prod's migration record stopped at `0001`; `0002`–`0012` had been hand-applied from
+  `docs/sql/` and never recorded, so `drizzle-kit migrate` against prod would have replayed 11
+  migrations and failed. Two deploy procedures disagreed (DEPLOYMENT said migrate; practice was hand
+  SQL), and CI built its test schema with `push`, so no check ever ran the chain.
+- **Drift fixed first:** `scripts/schema-drift.sh` (prod `pg_dump` vs a `push`-built scratch, Postgres
+  18, column order ignored) found 6 missing indexes, one FK name, and two enum values only in code.
+  `docs/sql/reconcile-prod-to-code-2026-12-28.sql` added the indexes and renamed the FK; the unused
+  `building`/`partial` session statuses were removed from the code (`cabb634`) → **NO DRIFT**.
+- **Baseline:** the 13 old files were replaced by one generated `drizzle/0000_baseline.sql` (`b28b92e`;
+  old chain in git history). `docs/sql/record-migration-baseline-squash.sql` recorded it in prod; `migrate`
+  on prod is now a no-op, drift re-checked clean.
+- **CI gate** (`9e97807`): Postgres 18 service (matches prod); fails a schema change with no
+  migration; `scripts/migration-check.sh` proves migrate-from-empty equals `push` and a re-run is a
+  no-op; the real-database lane now runs on the migrated schema. Both failure paths were proven red
+  locally (a column without a migration; a migration with a wrong default that `migrate` called a success).
+- ⚠️ **Procedure change:** schema reaches prod only via generated migrations + `drizzle-kit migrate`,
+  before the code push (`docs/DEPLOYMENT.md` 1d). `docs/sql/` is for data fixes only. Never edit
+  `drizzle.__drizzle_migrations` by hand. Release note: `docs/release-notes/migration-squash-baseline.md`.
+
 ### Fix — "All types" in Add Exercise now shows the whole library (2026-11-17)
 - The Add-Exercise search list capped the no-search view at the alphabetically-first **30** exercises
   (`exercises.name` order). With the default flipped to "All types" (2026-11-13), that truncation hid

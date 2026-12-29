@@ -51,7 +51,7 @@ Open them when the task actually needs them.
 2. Vercel root directory is `apps/frontend` — `vercel.json` must exist there.
 3. After any shared package change: `cd packages/shared && pnpm build` then verify both apps typecheck.
 4. After a fresh `pnpm install`, run `pnpm --filter @trainer-app/shared build` before starting dev — the `prepare` hook was removed to fix Railway builds (Railway's auto-install runs with NODE_ENV=production, skipping devDeps and breaking `tsc`). The `railway.json` buildCommand handles this explicitly in CI.
-5. **After any schema change, run `npx drizzle-kit generate` before deploying.** Skipping this creates a drift between the Drizzle snapshot and the production DB — the `templates.type` column incident caused all templates to fail loading on every device. The migration file must be committed alongside the schema change.
+5. **After any schema change, run `pnpm db:generate` (in `apps/backend/`) and commit the migration with the schema change.** Skipping this creates a drift between the Drizzle snapshot and the production DB — the `templates.type` column incident caused all templates to fail loading on every device. CI now fails a schema change that has no migration. Generated migrations applied with `drizzle-kit migrate` are the only schema path to prod; `docs/sql/` is for data fixes only (procedure: `docs/DEPLOYMENT.md` 1d).
 
 ## Terminology — use these exactly, never synonyms
 
@@ -151,8 +151,10 @@ Some commands must be run from a specific directory. Always include the director
 | Command | Directory | Notes |
 |---|---|---|
 | `pnpm db:push` | `apps/backend/` | Applies schema changes to the **local** DB only — never use against production |
-| `npx drizzle-kit generate` | `apps/backend/` | Generate migration file after schema change — run before every deploy |
-| `DATABASE_URL="..." npx drizzle-kit migrate` | `apps/backend/` | Apply pending migrations to production — get password from Railway Variables, never save it to a file |
+| `pnpm db:generate` | `apps/backend/` | Generate migration file after schema change — commit it with the schema change (CI enforces) |
+| `pnpm exec drizzle-kit migrate` | `apps/backend/` | Apply pending migrations to production, before pushing the code — prod URL via hidden `read` into `DATABASE_URL`, never saved to a file (`docs/DEPLOYMENT.md` 1d) |
+| `./scripts/schema-drift.sh` | `apps/backend/` | Prove prod's schema equals the code (needs a scratch Postgres 18; see header) — must print NO DRIFT |
+| `./scripts/migration-check.sh` | `apps/backend/` | The CI migration gate, run locally |
 | `pnpm db:seed` | `apps/backend/` | Seeds exercises and default templates |
 | `pnpm verify` | `/workspace` (root) | **The pre-commit gate**: shared build → typecheck → all tests → lint, stopping at the first failure. Run this, not the four separately |
 | `pnpm --filter @trainer-app/shared build` | `/workspace` (root) | Compiles shared package to CJS |

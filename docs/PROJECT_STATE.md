@@ -832,7 +832,7 @@ Full details in `DEFERRED_ITEMS.md`.
 | Redis + rate limiting persistence | v1.7.5 |
 | Offline sync | v1.8.0 |
 | Playwright E2E tests | Phase 5+ (noted in CI yml) |
-| Database migration dry-run in CI | Phase 6 (noted in CI yml) |
+| Database migration dry-run in CI | ✅ 2026-12-28 — CI migration gate (no schema change without a migration; empty→migrate equals push; re-run no-op) on Postgres 18 |
 | Reconcile `exercises-library.json` to prod (seed drift after single-public-library refactor, 2026-07-27) | Before relying on local `db:seed` — see `DEFERRED_ITEMS.md` + `LOCAL_DEV_CATCHUP.md` |
 | Preferences-audit follow-ups (theme toggle = task #22; other recs done 2026-10-24) | `docs/preferences-audit.md` |
 | Paid-user account audit fixes — D1 `COOKIE_SECRET` guard ✅, D2 Resend/Redis email+queue go-live ✅, D3 consent capture ✅ (all 2026-11-13); **remaining:** P1 XFF/`trustProxy` confirm, P2 iOS export confirm, P3 Redis-backed lockout store (task #23, 2026-10-24) | `docs/paid-user-account-audit.md` |

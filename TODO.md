@@ -2,6 +2,14 @@
 
 _Resume pointer. Updated 2026-12-29. Full handover is in the `self:session-close` memory (read via `session_start`)._
 
+## Last step (checkpoint 2026-12-29)
+Migration squash #33 finished and committed (last commit `5cf7656`): one generated baseline, prod
+record in step, CI migration gate on Postgres 18 (green), one schema procedure in `docs/DEPLOYMENT.md` 1d.
+
+## Next step
+Pick the next emphasis with the writer: #28 content marketing, #29 plyometrics, or #32 "last time"
+explore (below). Remind them of the two owed on-device verifies.
+
 ## Load first on resume
 - `session_start` (Mode B — mandatory), then this file.
 - **Story rig status:** `story/backlog.md` — the oracle-storygen side-saddle (mounted at `story/`,
